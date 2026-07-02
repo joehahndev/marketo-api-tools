@@ -1,0 +1,12 @@
+newsletter-header-600x120.jpg
+newsletter-footer-600x80.jpg
+campaign-hero-spring.jpg
+campaign-hero-fall.jpg
+event-banner-gala-2026.png
+logo-primary-300x60.png
+logo-reversed-300x60.png
+social-icon-facebook.png
+social-icon-instagram.png
+button-donate-red.png
+divider-rule-580x2.png
+headshot-speaker-01.jpg

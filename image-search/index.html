@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Search</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: linear-gradient(to right, grey, maroon);
+            color: white;
+        }
+        .file-item {
+            margin: 5px 0;
+        }
+        #result-count {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        img {
+            max-width: 1000px;
+            height: auto;
+            display: block;
+        }
+        .file-item-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .file-item-container span {
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        .file-item-container span.copied {
+            background-color: green;
+            color: white;
+        }
+        .resolution {
+            margin-left: 10px;
+            font-size: 0.9em;
+            color: lightgrey;
+        }
+    </style>
+</head>
+<body>
+    <h1>File Search</h1>
+    <input type="text" id="search-field" placeholder="Type to search...">
+    <button id="display-images">Display Images</button>
+    <div id="result-count"></div>
+    <div id="file-list"></div>
+
+    <!-- jQuery CDN -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Your Marketo LP/image domain + Munchkin ID — see README.
+            const baseURL = 'https://pages.example.org/rs/XXX-XXX-XXX/images/';
+            let filteredFilenames = [];
+
+            // Load filenames from the text file
+            $.get('files.txt', function(data) {  // copy files.sample.txt to files.txt, or export your own list
+                const filenames = data.split('\n').filter(name => name.trim() !== '');
+                const $fileList = $('#file-list');
+                const $resultCount = $('#result-count');
+
+                function renderPage() {
+                    $fileList.empty();
+                    filteredFilenames.forEach(name => {
+                        $fileList.append(`<div class="file-item">${name}</div>`);
+                    });
+
+                    // Add click event to each filename to copy URL to clipboard
+                    $('.file-item').on('click', function() {
+                        const filename = $(this).text().trim();
+                        const imageUrl = `${baseURL}${filename}`;
+                        navigator.clipboard.writeText(imageUrl).then(() => {
+                            $(this).addClass('copied');
+                            setTimeout(() => {
+                                $(this).removeClass('copied');
+                            }, 2000);
+                        }).catch(err => {
+                            console.error('Failed to copy text: ', err);
+                        });
+                    });
+                }
+
+                $('#search-field').on('input', function() {
+                    const query = $(this).val().toLowerCase();
+                    const fragments = query.split(' ').filter(fragment => fragment.trim() !== '');
+                    $resultCount.empty();
+
+                    if (fragments.length > 0) {
+                        filteredFilenames = filenames.filter(name => 
+                            fragments.every(fragment => name.toLowerCase().includes(fragment))
+                        );
+                        $resultCount.text(`Results: ${filteredFilenames.length}`);
+                        renderPage();
+                    } else {
+                        filteredFilenames = [];
+                        $fileList.empty();
+                        $resultCount.empty();
+                    }
+                });
+
+                $('#display-images').on('click', function() {
+                    $('.file-item').each(function() {
+                        const filename = $(this).text().trim();
+                        const imageUrl = `${baseURL}${filename}`;
+                        const $fileItem = $(this);
+                        $fileItem.html(`
+                            <div class="file-item-container">
+                                <a href="${imageUrl}" target="_blank">
+                                    <img src="${imageUrl}" alt="${filename}">
+                                </a>
+                                <span class="filename" data-filename="${filename}">${filename}</span>
+                                <div class="resolution"></div>
+                            </div>
+                            <hr>
+                        `);
+
+                        // Fetch and display the native resolution of the image
+                        const img = new Image();
+                        img.onload = function() {
+                            $fileItem.find('.resolution').text(`Resolution: ${this.width}x${this.height}`);
+                        };
+                        img.src = imageUrl;
+                    });
+
+                    // Add click event to each filename to copy URL to clipboard
+                    $('.file-item-container .filename').on('click', function() {
+                        const filename = $(this).data('filename'); // Use data attribute to get the filename
+                        const imageUrl = `${baseURL}${filename}`;
+                        const $span = $(this);
+                        navigator.clipboard.writeText(imageUrl).then(() => {
+                            $span.addClass('copied');
+                            setTimeout(() => {
+                                $span.removeClass('copied');
+                            }, 2000);
+                        }).catch(err => {
+                            console.error('Failed to copy text: ', err);
+                        });
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

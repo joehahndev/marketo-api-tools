@@ -1,0 +1,5 @@
+# Real credentials — copy config.example.php to config.php locally
+config.php
+
+# Real asset lists exported from your instance
+image-search/files.txt
